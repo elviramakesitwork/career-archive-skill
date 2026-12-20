@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const app=fs.readFileSync('client/app.js','utf8');
+const baseline=app.split('// CLOUD_START')[0].replace('(async function(){','');
+const seed=vm.runInNewContext(baseline+'\nJSON.stringify(state)',{localStorage:{getItem:()=>null}});
+const defaultState=JSON.parse(seed);assert.equal(defaultState.jobs.length,0);assert(Object.values(defaultState.profile.skills).every(x=>x.level===0&&!x.evidence));
+const assets=Object.fromEntries([['index.html','text/html; charset=utf-8'],['app.js','application/javascript; charset=utf-8'],['style.css','text/css; charset=utf-8']].map(([name,type])=>['/'+name,{type,body:fs.readFileSync('client/'+name,'utf8')}]));
+const worker=fs.readFileSync('worker/index.js','utf8').replace('// ASSETS_AND_DEFAULTS injected at build time.',()=> 'const ASSETS='+JSON.stringify(assets)+';\nconst DEFAULT_STATE='+seed+';');
+fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recursive:true});fs.writeFileSync('dist/server/index.js',worker);fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');fs.cpSync('drizzle','dist/drizzle',{recursive:true});console.log('Built Worker, '+defaultState.jobs.length+' initial jobs, private D1 migrations and embedded assets');
