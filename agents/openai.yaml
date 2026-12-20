@@ -1,0 +1,13 @@
+interface:
+  display_name: Career Archive
+  short_description: Build and manage a private career archive
+  default_prompt: Use $career-archive to build or update a private job-search workspace.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
