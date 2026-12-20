@@ -1,0 +1,12 @@
+.DS_Store
+**/dist/
+**/node_modules/
+.env
+.env.*
+*.sqlite
+*.sqlite3
+*.db
+*backup*.json
+*.log
+*.pem
+*.key
